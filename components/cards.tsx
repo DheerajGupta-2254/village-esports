@@ -10,6 +10,7 @@ import {
   Crosshair,
 } from "lucide-react";
 import { formatDate } from "@/lib/format";
+import { formatFee } from "@/lib/fees";
 import type { Tournament } from "@/lib/types";
 const icons = { solo: UserRound, duo: Swords, squad: Users };
 export function TournamentCard({ tournament: t }: { tournament: Tournament }) {
@@ -43,6 +44,10 @@ export function TournamentCard({ tournament: t }: { tournament: Tournament }) {
         <div className="prize">
           <Trophy size={17} />
           <span>{t.prize}</span>
+        </div>
+        <div className="fee-row">
+          <span>Entry fee</span>
+          <strong>{formatFee(t.entry_fee_paise)}</strong>
         </div>
         <div className="slots">
           <span>Slots filled</span>

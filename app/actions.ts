@@ -15,10 +15,14 @@ import {
   hashPassword,
   verifyPassword,
   demoRegister,
+  setDemoPaymentStatus,
 } from "@/lib/demo";
 import { tournaments } from "@/lib/data";
 import {
   credentialsSchema,
+  entryFeePaiseSchema,
+  entryFeeRupeesSchema,
+  paymentStatusSchema,
   registrationSchema,
   tournamentSchema,
   resultSchema,
@@ -40,7 +44,7 @@ function fail(error: unknown): ActionState {
     return {
       error: error.issues
         .map((issue) => issue.path.join(".") + ": " + issue.message)
-        .join(" · "),
+        .join(" Â· "),
     };
   return { error: message(error) };
 }
@@ -116,7 +120,16 @@ export async function registerAction(
 ): Promise<ActionState> {
   const user = await currentUser();
   if (!user) return { error: "Sign in to register." };
+  let registrationId: string;
   try {
+    const expectedFee = entryFeePaiseSchema.parse(
+      Number(text(form, "entry_fee_paise")),
+    );
+    if (
+      form.get("entry_fee_paise") === null ||
+      text(form, "entry_fee_paise") === ""
+    )
+      throw new Error("Refresh the tournament page to review the entry fee.");
     const tournament = (await tournaments()).find((t) => t.id === tournamentId);
     if (!tournament) throw new Error("Tournament not found.");
     const members = Array.from(
@@ -136,7 +149,7 @@ export async function registerAction(
       members,
     });
     if (isDemo) {
-      const record: Registration = {
+      const record: Omit<Registration, "entry_fee_paise" | "payment_status"> = {
         id: randomUUID(),
         owner_id: user.id,
         tournament_id: tournamentId,
@@ -144,28 +157,31 @@ export async function registerAction(
         created_at: new Date().toISOString(),
         ...data,
       };
-      await withDemo((s) => demoRegister(s, record), true);
+      await withDemo((s) => demoRegister(s, record, expectedFee), true);
+      registrationId = record.id;
     } else {
-      const { error } = await (
+      const { data: id, error } = await (
         await supabase()
       ).rpc("register_tournament", {
         p_tournament_id: tournamentId,
         p_team_name: data.team_name,
         p_members: data.members,
+        p_expected_fee_paise: expectedFee,
       });
       if (error) throw new Error(error.message);
+      if (typeof id !== "string")
+        throw new Error("Registration ID was not returned.");
+      registrationId = id;
     }
     revalidatePath("/");
     revalidatePath("/tournaments");
     revalidatePath("/dashboard");
     revalidatePath("/tournaments/" + tournamentId);
     revalidatePath("/admin");
-    return {
-      success: "Registration submitted! Track approval in your dashboard.",
-    };
   } catch (error) {
     return fail(error);
   }
+  redirect("/registrations/" + registrationId);
 }
 export async function tournamentAction(
   id: string | null,
@@ -174,7 +190,10 @@ export async function tournamentAction(
 ): Promise<ActionState> {
   await requireAdminUser();
   try {
-    const data = tournamentSchema.parse(values(form));
+    const data = tournamentSchema.parse({
+      ...values(form),
+      entry_fee_paise: entryFeeRupeesSchema.parse(form.get("entry_fee_rupees")),
+    });
     const normalized = {
       ...data,
       starts_at: new Date(
@@ -422,6 +441,37 @@ export async function rosterAction(
     }
     revalidatePath("/", "layout");
     return { success: "Team roster updated." };
+  } catch (error) {
+    return fail(error);
+  }
+}
+
+export async function paymentStatusAction(
+  id: string,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const admin = await requireAdminUser();
+  try {
+    const status = paymentStatusSchema.parse(form.get("payment_status"));
+    if (isDemo) {
+      await withDemo(
+        (s) => setDemoPaymentStatus(s, admin.role, id, status),
+        true,
+      );
+    } else {
+      const { error } = await (
+        await supabase()
+      ).rpc("set_payment_status", {
+        p_id: id,
+        p_status: status,
+      });
+      if (error) throw new Error(error.message);
+    }
+    revalidatePath("/dashboard");
+    revalidatePath("/admin");
+    revalidatePath("/registrations/" + id);
+    return { success: "Payment status updated." };
   } catch (error) {
     return fail(error);
   }

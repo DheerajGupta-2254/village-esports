@@ -6,9 +6,16 @@ import {
 } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import type { Profile, Tournament, Registration, Result, Room } from "./types";
+import type {
+  Profile,
+  Tournament,
+  Registration,
+  Result,
+  Room,
+  PaymentStatus,
+} from "./types";
 import { seedTournaments } from "./seed";
-import { registrationError } from "./validation";
+import { registrationError, requireAdmin } from "./validation";
 type User = Profile & { password_hash: string };
 export interface DemoState {
   users: User[];
@@ -33,7 +40,18 @@ export function verifyPassword(password: string, hash: string) {
 }
 async function read(): Promise<DemoState> {
   try {
-    return JSON.parse(await fs.readFile(file, "utf8")) as DemoState;
+    const state = JSON.parse(await fs.readFile(file, "utf8")) as DemoState;
+    // Existing demo entries were all free and predate payment tracking.
+    state.tournaments = state.tournaments.map((t) => ({
+      ...t,
+      entry_fee_paise: t.entry_fee_paise ?? 0,
+    }));
+    state.registrations = state.registrations.map((r) => ({
+      ...r,
+      entry_fee_paise: r.entry_fee_paise ?? 0,
+      payment_status: r.payment_status ?? "pending",
+    }));
+    return state;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     return {
@@ -74,11 +92,22 @@ export function withDemo<T>(
   );
   return run;
 }
-export function demoRegister(state: DemoState, registration: Registration) {
+export function demoRegister(
+  state: DemoState,
+  registration: Omit<Registration, "entry_fee_paise" | "payment_status">,
+  expectedFeePaise?: number,
+) {
   const tournament = state.tournaments.find(
     (t) => t.id === registration.tournament_id,
   );
   if (!tournament) throw new Error("Tournament not found.");
+  if (
+    expectedFeePaise !== undefined &&
+    expectedFeePaise !== tournament.entry_fee_paise
+  )
+    throw new Error(
+      "The entry fee changed. Refresh the tournament page and review the new fee.",
+    );
   const error = registrationError(
     tournament,
     state.registrations,
@@ -86,5 +115,21 @@ export function demoRegister(state: DemoState, registration: Registration) {
     registration.members.map((m) => m.uid),
   );
   if (error) throw new Error(error);
-  state.registrations.push(registration);
+  state.registrations.push({
+    ...registration,
+    entry_fee_paise: tournament.entry_fee_paise,
+    payment_status: "pending",
+  });
+}
+
+export function setDemoPaymentStatus(
+  state: DemoState,
+  role: Profile["role"],
+  id: string,
+  status: PaymentStatus,
+) {
+  requireAdmin(role);
+  const registration = state.registrations.find((r) => r.id === id);
+  if (!registration) throw new Error("Registration not found.");
+  registration.payment_status = status;
 }

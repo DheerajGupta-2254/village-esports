@@ -13,6 +13,7 @@ import { currentUser } from "@/lib/auth";
 import { CATEGORY_SIZE } from "@/lib/types";
 import { isRegistrationOpen } from "@/lib/validation";
 import { formatDate } from "@/lib/format";
+import { formatFee } from "@/lib/fees";
 import { ActionForm } from "@/components/action-form";
 import { Field } from "@/components/fields";
 import { registerAction } from "@/app/actions";
@@ -53,6 +54,9 @@ export default async function Details({
           </span>
           <span>
             <Trophy /> {t.prize}
+          </span>
+          <span className="entry-fee-detail">
+            Entry fee: {formatFee(t.entry_fee_paise)}
           </span>
         </div>
       </div>
@@ -99,8 +103,16 @@ export default async function Details({
         <div className="panel">
           <h2>Register for tournament</h2>
           <div className="notice">
-            <ShieldCheck size={18} /> Free entry · {CATEGORY_SIZE[t.category]}{" "}
-            player{CATEGORY_SIZE[t.category] > 1 ? "s" : ""} per entry
+            <ShieldCheck size={18} /> Entry fee:{" "}
+            <strong>{formatFee(t.entry_fee_paise)}</strong>
+            {" · "}
+            {CATEGORY_SIZE[t.category]} player
+            {CATEGORY_SIZE[t.category] > 1 ? "s" : ""} per entry
+            <br />
+            <span>
+              Payment collection is disabled. Submit your details for
+              registration review.
+            </span>
           </div>
           {!open ? (
             <p className="notice error">
@@ -119,6 +131,11 @@ export default async function Details({
               label="Submit registration"
               className="stack"
             >
+              <input
+                type="hidden"
+                name="entry_fee_paise"
+                value={t.entry_fee_paise}
+              />
               {t.category !== "solo" && (
                 <Field
                   name="team_name"

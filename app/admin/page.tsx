@@ -10,6 +10,8 @@ import {
 import { requireAdminUser } from "@/lib/auth";
 import { tournaments, registrations, results, rooms } from "@/lib/data";
 import { formatDate } from "@/lib/format";
+import { formatFee } from "@/lib/fees";
+import { PaymentBadge } from "@/components/payment-badge";
 import {
   RoomForm,
   RegistrationControls,
@@ -84,7 +86,8 @@ export default async function Admin({
                 <h3>{t.title}</h3>
                 <p>
                   {t.category} · {formatDate(t.starts_at)} · {t.registered}/
-                  {t.max_slots} slots
+                  {t.max_slots} slots · Entry fee:{" "}
+                  {formatFee(t.entry_fee_paise)}
                 </p>
               </div>
               <span className={"status " + t.status}>{t.status}</span>
@@ -111,7 +114,10 @@ export default async function Admin({
       <div className="section-heading admin-heading">
         <div>
           <h2>Registrations & teams</h2>
-          <p>Search player names, UID, mobile numbers or team names.</p>
+          <p>
+            Search player names, UID, mobile numbers or team names. Track
+            payment status manually while collection remains disabled.
+          </p>
         </div>
       </div>
       <form method="get" className="panel filter-form">
@@ -155,8 +161,16 @@ export default async function Admin({
                 <div>
                   <h3>{r.team_name}</h3>
                   <p>{events.find((t) => t.id === r.tournament_id)?.title}</p>
+                  <p>
+                    Registered entry fee:{" "}
+                    <strong>{formatFee(r.entry_fee_paise)}</strong>
+                  </p>
+                  <p className="registration-id">Registration ID: {r.id}</p>
                 </div>
-                <span className={"status " + r.status}>{r.status}</span>
+                <div className="status-group">
+                  <span className={"status " + r.status}>{r.status}</span>
+                  <PaymentBadge status={r.payment_status} />
+                </div>
               </div>
               <div className="table-scroll">
                 <table>

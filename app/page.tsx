@@ -41,7 +41,7 @@ export default async function Home() {
             </div>
             <div className="hero-notes">
               <span>
-                <ShieldCheck size={16} /> Free registration
+                <ShieldCheck size={16} /> Simple registration
               </span>
               <span>
                 <Zap size={16} /> Real competition
@@ -86,8 +86,8 @@ export default async function Home() {
           <div>
             <Crosshair />
             <span>
-              <strong>FREE</strong>
-              <small>Entry fee</small>
+              <strong>FLEXIBLE</strong>
+              <small>Admin-set entry fees</small>
             </span>
           </div>
           <div>

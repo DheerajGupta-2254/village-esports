@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_ENTRY_FEE_PAISE, PAYMENT_STATUSES } from "./fees";
 import {
   CATEGORY_SIZE,
   type Category,
@@ -35,7 +36,27 @@ export function registrationSchema(category: Category) {
         });
     });
 }
+export const entryFeePaiseSchema = z
+  .number()
+  .int()
+  .min(0)
+  .max(MAX_ENTRY_FEE_PAISE);
+export const entryFeeRupeesSchema = z
+  .string()
+  .trim()
+  .regex(
+    /^\d{1,6}(?:\.\d{1,2})?$/,
+    "Enter a valid fee with up to two decimal places.",
+  )
+  .transform((amount) => {
+    const [rupees, paise = ""] = amount.split(".");
+    return Number(rupees) * 100 + Number(paise.padEnd(2, "0"));
+  })
+  .pipe(entryFeePaiseSchema);
+export const paymentStatusSchema = z.enum(PAYMENT_STATUSES);
+
 export const tournamentSchema = z.object({
+  entry_fee_paise: entryFeePaiseSchema,
   title: z.string().trim().min(3).max(100),
   category: z.enum(["solo", "duo", "squad"]),
   description: z.string().trim().min(10).max(2000),

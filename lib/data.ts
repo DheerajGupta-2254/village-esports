@@ -33,7 +33,7 @@ export async function registrations(user: Profile): Promise<Registration[]> {
   let query = client
     .from("registrations")
     .select(
-      "id,tournament_id,owner_id,status,created_at,teams(name,team_members(name,mobile,uid,ign,member_order))",
+      "id,tournament_id,owner_id,status,created_at,entry_fee_paise,payment_status,teams(name,team_members(name,mobile,uid,ign,member_order))",
     )
     .order("created_at", { ascending: false });
   if (user.role !== "admin") query = query.eq("owner_id", user.id);

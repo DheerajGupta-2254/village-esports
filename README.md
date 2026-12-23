@@ -1,6 +1,6 @@
 # VILLAGE ESPORTS
 
-A responsive, free-entry Free Fire MAX community tournament manager built with Next.js App Router, TypeScript, Tailwind CSS, Supabase and Lucide React.
+A responsive Free Fire MAX community tournament manager built with Next.js App Router, TypeScript, Tailwind CSS, Supabase and Lucide React.
 
 ## Local setup
 
@@ -53,4 +53,6 @@ Automated tests exercise registration validation, duplicate owners and UIDs, slo
 
 ## Payment status
 
-All entries are free. No checkout, payment-provider integration, pooled prize distribution, deposit or withdrawal is implemented. Prize descriptions default to non-cash community recognition. Consider activating any paid model only after eligibility under applicable Indian gaming regulations and payment-provider approval have been established.
+Administrators can configure an informational entry fee per tournament. Fees are stored as integer paise in Supabase and copied into each registration when it is submitted. Players see the fee and independent payment status on their dashboard. The registration receipt provides a WhatsApp contact link with a prefilled message to the official admin number (917007312254). Payment status is manually recorded by authorized administrators only.
+
+Actual payment collection remains disabled. No checkout, UPI payment details, payment-provider integration, pooled prize distribution, deposit or withdrawal is implemented. The receipt instructs players not to send money until eligibility under applicable Indian gaming regulations and payment-provider requirements have been confirmed. Prize descriptions default to non-cash community recognition.

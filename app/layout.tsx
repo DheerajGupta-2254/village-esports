@@ -21,7 +21,7 @@ export default function RootLayout({
         {isDemo && (
           <div className="demo-banner">
             <span className="live-dot" /> DEMO MODE{" "}
-            <span>Free entry · No payment collection</span>
+            <span>Fee previews · No payment collection</span>
           </div>
         )}
         <main>{children}</main>

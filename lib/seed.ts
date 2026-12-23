@@ -14,6 +14,7 @@ export const seedTournaments: Tournament[] = [
     prize: "Champion title + featured winner",
     status: "upcoming",
     registered: 0,
+    entry_fee_paise: 0,
   },
   {
     id: "duo-rivals",
@@ -27,6 +28,7 @@ export const seedTournaments: Tournament[] = [
     prize: "Winner spotlight + champion badges",
     status: "upcoming",
     registered: 0,
+    entry_fee_paise: 0,
   },
   {
     id: "squad-warzone",
@@ -40,5 +42,6 @@ export const seedTournaments: Tournament[] = [
     prize: "Squad champion title + feature",
     status: "upcoming",
     registered: 0,
+    entry_fee_paise: 0,
   },
 ];

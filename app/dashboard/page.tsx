@@ -3,6 +3,8 @@ import { ArrowRight, Trophy, UserRound, CalendarDays } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { registrations, tournaments, rooms, results } from "@/lib/data";
 import { formatDate } from "@/lib/format";
+import { formatFee } from "@/lib/fees";
+import { PaymentBadge } from "@/components/payment-badge";
 export const dynamic = "force-dynamic";
 export default async function Dashboard() {
   const user = await requireUser();
@@ -66,10 +68,17 @@ export default async function Dashboard() {
               <article className="panel" key={r.id}>
                 <div className="row">
                   <h3>{t?.title || "Tournament"}</h3>
-                  <span className={"status " + r.status}>{r.status}</span>
+                  <div className="status-group">
+                    <span className={"status " + r.status}>{r.status}</span>
+                    <PaymentBadge status={r.payment_status} />
+                  </div>
                 </div>
                 <p>
                   {r.team_name} · {r.members.length} player(s)
+                </p>
+                <p>
+                  Registered entry fee:{" "}
+                  <strong>{formatFee(r.entry_fee_paise)}</strong>
                 </p>
                 {t && (
                   <p>
@@ -88,12 +97,17 @@ export default async function Dashboard() {
                     kills
                   </p>
                 )}
-                <Link
-                  className="text-link"
-                  href={"/tournaments/" + r.tournament_id}
-                >
-                  View match <ArrowRight size={16} />
-                </Link>
+                <div className="row start">
+                  <Link className="text-link" href={"/registrations/" + r.id}>
+                    Registration details <ArrowRight size={16} />
+                  </Link>
+                  <Link
+                    className="text-link"
+                    href={"/tournaments/" + r.tournament_id}
+                  >
+                    View match <ArrowRight size={16} />
+                  </Link>
+                </div>
               </article>
             );
           })}
@@ -102,7 +116,7 @@ export default async function Dashboard() {
         <div className="empty">
           <Trophy size={32} />
           <h3>No registrations yet</h3>
-          <p>Find your next tournament and register for free.</p>
+          <p>Find your next tournament and submit your registration.</p>
           <Link className="button primary" href="/tournaments">
             Browse tournaments
           </Link>

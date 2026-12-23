@@ -5,9 +5,15 @@ import {
   roomAction,
   resultAction,
   statusAction,
+  paymentStatusAction,
   rosterAction,
 } from "@/app/actions";
 import { editDate } from "@/lib/format";
+import {
+  feeInputValue,
+  MAX_ENTRY_FEE_PAISE,
+  PAYMENT_STATUSES,
+} from "@/lib/fees";
 import type { Tournament, Registration, Result, Room } from "@/lib/types";
 export function TournamentForm({ tournament: t }: { tournament?: Tournament }) {
   return (
@@ -68,6 +74,16 @@ export function TournamentForm({ tournament: t }: { tournament?: Tournament }) {
         />
       </div>
       <div className="form-grid">
+        <Field
+          name="entry_fee_rupees"
+          label="Entry fee (₹ per entry)"
+          type="number"
+          min={0}
+          max={MAX_ENTRY_FEE_PAISE / 100}
+          step="0.01"
+          defaultValue={feeInputValue(t?.entry_fee_paise ?? 0)}
+          required
+        />
         <Field
           name="max_slots"
           label="Maximum entries"
@@ -140,6 +156,22 @@ export function RegistrationControls({
           />
         )}
       </div>
+      <ActionForm
+        action={paymentStatusAction.bind(null, r.id)}
+        label="Update payment status"
+        className="payment-form"
+      >
+        <label className="field">
+          <span>Manual payment status</span>
+          <select name="payment_status" defaultValue={r.payment_status}>
+            {PAYMENT_STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {status.charAt(0).toUpperCase() + status.slice(1)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </ActionForm>
       {r.status === "approved" && (
         <ActionForm
           action={resultAction.bind(null, r.id)}

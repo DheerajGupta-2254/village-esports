@@ -2,6 +2,7 @@ export type Category = "solo" | "duo" | "squad";
 export type TournamentStatus = "upcoming" | "live" | "completed" | "draft";
 export type RegistrationStatus = "pending" | "approved" | "rejected";
 export type Role = "player" | "admin";
+export type PaymentStatus = "pending" | "paid" | "rejected";
 export interface Profile {
   id: string;
   email: string;
@@ -19,6 +20,7 @@ export interface Tournament {
   prize: string;
   status: TournamentStatus;
   registered: number;
+  entry_fee_paise: number;
 }
 export interface Player {
   name: string;
@@ -33,6 +35,8 @@ export interface Registration {
   team_name: string;
   members: Player[];
   status: RegistrationStatus;
+  entry_fee_paise: number;
+  payment_status: PaymentStatus;
   created_at: string;
 }
 export interface Result {
